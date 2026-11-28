@@ -1,3 +1,3 @@
 # Power BI Dashboard
 
-Contains dashboard screenshots and Power BI project files.
+This folder contains the Power BI dashboard file and supporting visuals used to analyze sales, profitability, costs, margins, and performance trends.
