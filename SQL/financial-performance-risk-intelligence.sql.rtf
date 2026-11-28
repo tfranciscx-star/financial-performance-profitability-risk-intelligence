@@ -1,0 +1,287 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2761
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\margl1440\margr1440\vieww17760\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 -- Financial Performance & Profitability Risk Intelligence\
+-- SQL Analysis\
+\
+-- DATA OVERVIEW\
+\
+-- Review the dataset.\
+SELECT *\
+FROM financial_data;\
+\
+-- Check the number of records.\
+SELECT COUNT(*) AS Total_Records\
+FROM financial_data;\
+\
+-- OVERALL FINANCIAL PERFORMANCE\
+\
+-- Review the company's overall financial performance.\
+SELECT\
+    SUM(Gross_Sales) AS Total_Gross_Sales,\
+    SUM(Discounts) AS Total_Discounts,\
+    SUM(Sales) AS Total_Sales,\
+    SUM(COGS) AS Total_COGS,\
+    SUM(Profit) AS Total_Profit,\
+    SUM(Units_Sold) AS Total_Units_Sold,\
+    ROUND(SUM(COGS) / SUM(Sales) * 100, 2) AS COGS_Percentage,\
+    ROUND(SUM(Discounts) / SUM(Gross_Sales) * 100, 2) AS Discount_Percentage,\
+    ROUND(SUM(Profit) / SUM(Sales) * 100, 2) AS Profit_Margin\
+FROM financial_data;\
+\
+-- The company has a 14.23% profit margin, while COGS accounts for 85.77%\
+-- of sales. I looked deeper into product and segment performance to see\
+-- where the higher costs were coming from.\
+\
+-- PRODUCT PERFORMANCE\
+\
+-- Compare performance across products.\
+SELECT\
+    Product,\
+    SUM(Gross_Sales) AS Total_Gross_Sales,\
+    SUM(Sales) AS Total_Sales,\
+    SUM(COGS) AS Total_COGS,\
+    SUM(Profit) AS Total_Profit,\
+    SUM(Discounts) AS Total_Discounts,\
+    SUM(Units_Sold) AS Total_Units_Sold,\
+    ROUND(SUM(COGS) / SUM(Sales) * 100, 2) AS COGS_Percentage,\
+    ROUND(SUM(Discounts) / SUM(Gross_Sales) * 100, 2) AS Discount_Percentage,\
+    ROUND(SUM(Profit) / SUM(Sales) * 100, 2) AS Profit_Margin\
+FROM financial_data\
+GROUP BY Product;\
+\
+-- Paseo has the highest COGS, but it also has the highest sales and profit,\
+-- suggesting that the higher COGS may be connected to its higher sales volume.\
+-- Velo has the highest COGS percentage and discount percentage, along with\
+-- the lowest profit margin, so I looked into Velo further.\
+\
+-- SEGMENT PERFORMANCE\
+\
+-- Compare performance across business segments.\
+SELECT\
+    Segment,\
+    SUM(Gross_Sales) AS Total_Gross_Sales,\
+    SUM(Sales) AS Total_Sales,\
+    SUM(COGS) AS Total_COGS,\
+    SUM(Profit) AS Total_Profit,\
+    SUM(Discounts) AS Total_Discounts,\
+    SUM(Units_Sold) AS Total_Units_Sold,\
+    ROUND(SUM(COGS) / SUM(Sales) * 100, 2) AS COGS_Percentage,\
+    ROUND(SUM(Discounts) / SUM(Gross_Sales) * 100, 2) AS Discount_Percentage,\
+    ROUND(SUM(Profit) / SUM(Sales) * 100, 2) AS Profit_Margin\
+FROM financial_data\
+GROUP BY Segment;\
+\
+-- Enterprise is the only segment operating at a loss, with COGS at 103.13%\
+-- of sales. Enterprise does not have the highest discount percentage, so\
+-- discounting alone does not explain the loss. COGS is the bigger concern.\
+ \
+-- Break Velo down by segment.\
+SELECT\
+    Segment,\
+    SUM(Sales) AS Total_Sales,\
+    SUM(COGS) AS Total_COGS,\
+    SUM(Profit) AS Total_Profit,\
+    ROUND(SUM(COGS) / SUM(Sales) * 100, 2) AS COGS_Percentage,\
+    ROUND(SUM(Profit) / SUM(Sales) * 100, 2) AS Profit_Margin\
+FROM financial_data\
+WHERE Product = 'Velo'\
+GROUP BY Segment;\
+\
+-- Velo's Enterprise segment has a COGS percentage of 102.37%, resulting\
+-- in a loss of about $84,763. Small Business also has a high COGS percentage\
+-- at 93.27%, leaving a much smaller profit margin.\
+\
+-- Check whether a specific country is driving the Velo Enterprise loss.\
+SELECT\
+    Country,\
+    SUM(Gross_Sales) AS Total_Gross_Sales,\
+    SUM(Sales) AS Total_Sales,\
+    SUM(COGS) AS Total_COGS,\
+    SUM(Profit) AS Total_Profit,\
+    SUM(Discounts) AS Total_Discounts,\
+    ROUND(SUM(COGS) / SUM(Sales) * 100, 2) AS COGS_Percentage,\
+    ROUND(SUM(Discounts) / SUM(Gross_Sales) * 100, 2) AS Discount_Percentage,\
+    ROUND(SUM(Profit) / SUM(Sales) * 100, 2) AS Profit_Margin\
+FROM financial_data\
+WHERE Segment = 'Enterprise'\
+  AND Product = 'Velo'\
+GROUP BY Country;\
+\
+-- The loss is not limited to one country. COGS exceeds sales across all\
+-- five countries. Mexico has the highest COGS percentage at 104.09%, while\
+-- the U.S. has the largest overall loss at about $36,865.\
+\
+-- DISCOUNT & SALES VOLUME ANALYSIS\
+\
+-- Compare discounts, volume and profitability within Velo Enterprise.\
+SELECT\
+    Discount_Band,\
+    SUM(Gross_Sales) AS Total_Gross_Sales,\
+    SUM(Sales) AS Total_Sales,\
+    SUM(COGS) AS Total_COGS,\
+    SUM(Profit) AS Total_Profit,\
+    SUM(Discounts) AS Total_Discounts,\
+    SUM(Units_Sold) AS Total_Units_Sold,\
+    ROUND(SUM(COGS) / SUM(Sales) * 100, 2) AS COGS_Percentage,\
+    ROUND(SUM(Discounts) / SUM(Gross_Sales) * 100, 2) AS Discount_Percentage,\
+    ROUND(SUM(Profit) / SUM(Sales) * 100, 2) AS Profit_Margin\
+FROM financial_data\
+WHERE Segment = 'Enterprise'\
+  AND Product = 'Velo'\
+GROUP BY Discount_Band;\
+\
+-- Profit margin falls from 4.00% with no discount to 1.98% in the Low band.\
+-- Medium and High are unprofitable at -2.91% and -9.92%.\
+-- Units sold increase through the Medium band, but the additional volume is\
+-- not enough to produce a profit. At the High band, units sold decrease while\
+-- the loss becomes wider.\
+-- Higher discount levels are associated with weaker profitability, although\
+-- the results do not show that discounting alone is causing the losses.\
+\
+-- COUNTRY PERFORMANCE\
+\
+-- Compare overall performance across countries.\
+SELECT\
+    Country,\
+    SUM(Gross_Sales) AS Total_Gross_Sales,\
+    SUM(Sales) AS Total_Sales,\
+    SUM(COGS) AS Total_COGS,\
+    SUM(Profit) AS Total_Profit,\
+    SUM(Discounts) AS Total_Discounts,\
+    SUM(Units_Sold) AS Total_Units_Sold,\
+    ROUND(SUM(COGS) / SUM(Sales) * 100, 2) AS COGS_Percentage,\
+    ROUND(SUM(Discounts) / SUM(Gross_Sales) * 100, 2) AS Discount_Percentage,\
+    ROUND(SUM(Profit) / SUM(Sales) * 100, 2) AS Profit_Margin\
+FROM financial_data\
+GROUP BY Country;\
+\
+-- The U.S. has the highest COGS percentage and discount percentage, along\
+-- with the lowest profit margin. It also has the highest sales, showing that\
+-- higher sales do not necessarily mean higher profitability.\
+\
+-- Break down the U.S. market by product.\
+SELECT\
+    Product,\
+    SUM(Sales) AS Total_Sales,\
+    SUM(COGS) AS Total_COGS,\
+    SUM(Profit) AS Total_Profit,\
+    SUM(Discounts) AS Total_Discounts,\
+    ROUND(SUM(COGS) / SUM(Sales) * 100, 2) AS COGS_Percentage,\
+    ROUND(SUM(Discounts) / SUM(Gross_Sales) * 100, 2) AS Discount_Percentage,\
+    ROUND(SUM(Profit) / SUM(Sales) * 100, 2) AS Profit_Margin\
+FROM financial_data\
+WHERE Country = 'United States of America'\
+GROUP BY Product;\
+\
+-- Velo stood out again in the U.S. with the highest COGS percentage and\
+-- discount percentage, along with the lowest profit margin. This supports\
+-- the earlier findings around Velo's profitability.\
+\
+-- PRODUCT PROFITABILITY \
+\
+WITH Product_Performance AS (\
+    SELECT\
+        Product,\
+        SUM(Sales) AS Total_Sales,\
+        SUM(COGS) AS Total_COGS,\
+        SUM(Profit) AS Total_Profit,\
+        ROUND(SUM(Profit) / SUM(Sales) * 100, 2) AS Profit_Margin\
+    FROM financial_data\
+    GROUP BY Product\
+)\
+\
+SELECT *\
+FROM Product_Performance\
+ORDER BY Profit_Margin DESC;\
+\
+-- Amarilla has the highest profit margin at 15.86%, while Velo has the lowest at 12.64%.\
+\
+-- PRODUCT RANKING \
+WITH Product_Performance AS (\
+    SELECT\
+        Product,\
+        SUM(Sales) AS Total_Sales,\
+        SUM(COGS) AS Total_COGS,\
+        SUM(Profit) AS Total_Profit,\
+        ROUND(SUM(Profit) / SUM(Sales) * 100, 2) AS Profit_Margin\
+    FROM financial_data\
+    GROUP BY Product\
+)\
+\
+SELECT\
+    Product,\
+    Total_Sales,\
+    Total_COGS,\
+    Total_Profit,\
+    Profit_Margin,\
+    RANK() OVER (ORDER BY Total_Profit DESC) AS Profit_Rank,\
+    RANK() OVER (ORDER BY Profit_Margin DESC) AS Margin_Rank\
+FROM Product_Performance\
+ORDER BY Profit_Rank;\
+\
+-- Paseo ranks first in total profit, while Amarilla has the highest profit margin.\
+-- Velo ranks fourth in total profit but last in profit margin.\
+\
+-- MONTH-OVER-MONTH PERFORMANCE\
+\
+-- Compare monthly sales and profit and track the change in profit\
+-- from the previous month.\
+\
+WITH Monthly_Performance AS (\
+    SELECT\
+        YEAR(Date) AS Year,\
+        MONTH(Date) AS Month_Number,\
+        SUM(Sales) AS Total_Sales,\
+        SUM(Profit) AS Total_Profit\
+    FROM financial_data\
+    GROUP BY YEAR(Date), MONTH(Date)\
+),\
+Monthly_Comparison AS (\
+    SELECT\
+        Year,\
+        Month_Number,\
+        Total_Sales,\
+        Total_Profit,\
+        LAG(Total_Profit) OVER (\
+            ORDER BY Year, Month_Number\
+        ) AS Previous_Month_Profit\
+    FROM Monthly_Performance\
+)\
+SELECT\
+    Year,\
+    Month_Number,\
+    Total_Sales,\
+    Total_Profit,\
+    Previous_Month_Profit,\
+    \
+    ROUND(\
+        Total_Profit - Previous_Month_Profit, 2\
+    ) AS Profit_Change,\
+\
+    ROUND(\
+        (Total_Profit - Previous_Month_Profit)\
+        / NULLIF(Previous_Month_Profit, 0) * 100, 2\
+    ) AS Profit_Change_Percentage,\
+\
+    CASE\
+        WHEN Previous_Month_Profit IS NULL THEN 'No Prior Month'\
+        WHEN Total_Profit > Previous_Month_Profit THEN 'Increase'\
+        WHEN Total_Profit < Previous_Month_Profit THEN 'Decrease'\
+        ELSE 'No Change'\
+    END AS Profit_Trend\
+\
+FROM Monthly_Comparison\
+ORDER BY Year, Month_Number;\
+\
+-- Monthly profit shows noticeable fluctuations throughout the period rather\
+-- than a consistent upward or downward trend. December 2014 had the largest\
+-- increase, with profit rising by approximately $1.42M, or 235.06%, from the\
+-- previous month. November 2014 had the largest decline, with profit falling\
+-- by approximately $1.18M, or 66.07%. These changes show that overall\
+-- profitability can shift significantly from month to month and should be\
+-- monitored alongside sales, COGS, product and segment performance.}
