@@ -6,6 +6,21 @@ This project explores financial performance, profitability, and business risk us
 
 Using a dataset containing more than 700 financial records and $118.7M in sales, I analyzed revenue, costs, discounts, margins, products, customer segments, and geographic performance to identify opportunities for improvement and support business decision-making.
 
+## Dashboard Preview
+
+### 1. Executive Overview
+
+![Executive Overview](PowerBI/Screenshots/01_Executive_Overview.png)
+
+### 2. Product Performance
+
+![Product Performance](PowerBI/Screenshots/02_Product_Performance.png)
+
+### 3. Market Performance
+
+![Market Performance](PowerBI/Screenshots/03_Market_Performance.png)
+
+
 ## Business Questions
 
 - Which products generate the highest profitability?
