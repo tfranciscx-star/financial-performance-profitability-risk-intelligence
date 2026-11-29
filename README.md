@@ -73,5 +73,3 @@ Using a dataset containing more than 700 financial records and $118.7M in sales,
 Tori-Ann Francis
 
 MBA Candidate | Business Management | Business Analytics & Information Technology
-
-Tori-Ann Francis
